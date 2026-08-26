@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team — INet Lab</title>
+<meta name="description" content="Meet the faculty, researchers, and collaborators of the Intelligent Computer Networks Research Group.">
+<link rel="icon" href="assets/images/inet-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/org-tree.css">
+<style>
+  .member-card{ display:flex; flex-direction:column; }
+  .member-photo{ width:100%; aspect-ratio:4/3; border-radius:14px; overflow:hidden; margin-bottom:20px; background:linear-gradient(135deg,var(--navy),var(--ink)); display:flex; align-items:center; justify-content:center; }
+  .member-photo img{ width:100%; height:100%; object-fit:cover; }
+  .member-initials{ color:#fff; font-family:var(--font-display); font-size:2.4rem; }
+  .member-card.director{ border:1.5px solid var(--signal); position:relative; }
+  .director-badge{ position:absolute; top:20px; right:20px; z-index:2; }
+  .filter-bar{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:44px; }
+  .filter-btn{ padding:9px 18px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-family:var(--font-display); font-size:.82rem; font-weight:600; color:var(--text-soft); transition:all .25s ease; }
+  .filter-btn.active, .filter-btn:hover{ background:var(--signal); color:#fff; border-color:var(--signal); }
+  .member-role{ font-size:.85rem; color:var(--signal); font-weight:600; margin-top:2px; }
+  .member-meta{ display:flex; flex-direction:column; gap:2px; margin-top:14px; font-size:.85rem; color:var(--text-soft); }
+  .member-meta a:hover{ color:var(--signal); }
+  .bio-clamp{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .bio-clamp.expanded{ -webkit-line-clamp:unset; overflow:visible; }
+
+  /* ---- status chip (.status-chip used on card view, .chip alias shared with dashboard.html's tree helper) ---- */
+  .status-chip, .chip{ display:inline-flex; align-items:center; gap:5px; font-family:var(--font-display); font-size:.72rem; font-weight:600; padding:3px 10px; border-radius:999px; }
+  .status-chip::before, .chip::before{ content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .status-chip.active, .chip.active{ background:rgba(30,180,120,.12); color:#1E9E63; }
+  html[data-theme="dark"] .status-chip.active, html[data-theme="dark"] .chip.active{ background:rgba(60,210,150,.14); color:#5FE0A8; }
+  .status-chip.risk, .chip.risk{ background:rgba(255,171,29,.14); color:#B8790E; }
+  html[data-theme="dark"] .status-chip.risk, html[data-theme="dark"] .chip.risk{ color:#F0B849; }
+  .status-chip.inactive, .chip.inactive{ background:rgba(140,150,165,.16); color:#6B7688; }
+  html[data-theme="dark"] .status-chip.inactive, html[data-theme="dark"] .chip.inactive{ color:#9AA6B8; }
+
+  .view-toggle{ display:flex; gap:8px; margin-bottom:20px; }
+  .view-toggle button{ padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-family:var(--font-display); font-size:.8rem; font-weight:600; color:var(--text-soft); }
+  .view-toggle button.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .legend-row{ display:flex; gap:18px; flex-wrap:wrap; margin-bottom:28px; font-size:.85rem; color:var(--text-soft); }
+  .legend-row span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend-row .dot{ width:8px; height:8px; border-radius:50%; }
+</style>
+</head>
+<body data-page="members">
+
+<div id="loading-screen"><div class="loader-mark"></div></div>
+<div id="app-header"></div>
+
+<section class="page-hero">
+  <canvas></canvas>
+  <div class="container page-hero-inner">
+    <div class="crumbs"><a href="index.html">Home</a> / <span>Team</span></div>
+    <span class="eyebrow">The people behind the research</span>
+    <h1>Faculty, researchers, and collaborators working across IoT and AI-driven networking.</h1>
+    <p>The structure below reflects roles, responsibilities, and academic progression — aligned with practices from leading research groups. Switch to the tree view to see exactly who is working on which research track.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <div class="view-toggle" role="tablist" aria-label="Switch member view">
+      <button class="active" data-view="cards">Card view</button>
+      <button data-view="tree">Track tree</button>
+      <a href="dashboard.html" class="btn btn-ghost btn-sm" style="margin-left:auto;">Open full dashboard →</a>
+    </div>
+
+    <!-- ============ CARD VIEW ============ -->
+    <div id="cards-view">
+    <div class="filter-bar" role="tablist" aria-label="Filter team by group">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="leadership">Leadership</button>
+      <button class="filter-btn" data-filter="postdoc">Postdoctoral Researchers</button>
+      <button class="filter-btn" data-filter="assistants">Research Assistants</button>
+      <button class="filter-btn" data-filter="interns">Research Interns</button>
+      <button class="filter-btn" data-filter="collab">Collaborators</button>
+    </div>
+
+    <!-- Leadership -->
+    <div class="member-row" data-group="leadership">
+      <span class="eyebrow">Founder &amp; Head of Lab</span>
+      <div class="grid grid-2" style="margin-top:24px;margin-bottom:60px;">
+        <div class="card member-card tilt director" data-reveal>
+          <span class="badge-soon director-badge">Founder &amp; Head</span>
+          <div class="member-photo"><img src="assets/images/bassem-mokhtar.jpg" alt="Dr. Bassem Mokhtar"></div>
+          <h3>Dr. Bassem Mokhtar</h3>
+          <div class="member-role">Lab Lead · Assistant Professor of Computer Engineering</div>
+          <p class="bio-clamp" style="margin-top:12px;">Bassem Mokhtar has been an Assistant Professor of Computer Engineering at the College of Information Technology, United Arab Emirates University, Al Ain, UAE, since January 2023. He received his Ph.D. in Computer Engineering from Virginia Tech, USA, in 2014, and his B.Sc. and M.Sc. in Electrical Engineering from Alexandria University, Egypt, in 2004 and 2008. He is a senior member of IEEE. His research interests include embedding intelligence in networking operations, autonomic resilient networking, network semantics reasoning, and machine learning applications in computer networks. He has served as PI, Co-PI, and researcher on funded multidisciplinary projects spanning the Internet of Things, Internet of Vehicles, Software Defined Networking, sensor networks, nanotechnology, and flexible electronics, and reviews for venues including the IEEE Internet of Things Journal, IEEE Vehicular Technology Magazine, and the Elsevier Journal of Network and Computer Applications.</p>
+          <button class="btn btn-ghost btn-sm bio-toggle">Read full bio</button>
+          <div class="member-meta" style="margin-top:14px;">
+            <a href="mailto:bassem.mokhtar@uaeu.ac.ae">bassem.mokhtar@uaeu.ac.ae</a>
+            <span>Personal affiliation: College of Information Technology, UAE University</span>
+            <span>INet Lab is hosted at Alexandria University, Egypt</span>
+          </div>
+        </div>
+
+        <div class="card member-card tilt" data-reveal style="transition-delay:.08s;">
+          <span class="tag" style="width:fit-content;">Lab Coordinator</span>
+          <div class="member-photo" style="margin-top:14px;"><img src="assets/images/basmala-taha.png" alt="Eng. Basmala Taha"></div>
+          <h3>Eng. Basmala Taha</h3>
+          <div class="member-role">Research Assistant &amp; Lab Coordinator</div>
+          <p style="margin-top:12px;">B.Sc. in Computer Science, Egypt-Japan University of Science and Technology (E-JUST), 2022–2026. Author of 3 peer-reviewed publications across IIoT anomaly detection, sequence alignment, and ensemble learning. Joined INet Lab in July 2026 to lead the <em>Digital Twin Safe Exploration and Optimization</em> research track, and coordinates all research tracks day-to-day.</p>
+          <div class="member-meta">
+            <a href="mailto:basmala.taha@ejust.edu.eg">basmala.taha@ejust.edu.eg</a>
+            <a href="projects.html">View research track ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Postdoctoral Researchers -->
+    <div class="member-row" data-group="postdoc">
+      <span class="eyebrow">Postdoctoral researchers</span>
+      <div class="grid grid-3" style="margin-top:24px;margin-bottom:60px;">
+        <div class="card member-card tilt" data-reveal>
+          <div class="member-photo"><span class="member-initials">AI</span></div>
+          <h3>Dr. Asmaa Ibrahim (Badr)</h3>
+          <div class="member-role">Postdoctoral Researcher</div>
+          <p style="margin-top:12px;">College of Information Technology, UAE University. Track: TinyML &amp; TinyLLM for Network Traffic Semantics.</p>
+          <div class="member-meta">
+            <a href="mailto:asmaa.ibrahim@uaeu.ac.ae">asmaa.ibrahim@uaeu.ac.ae</a>
+          </div>
+        </div>
+        <div class="card member-card tilt" data-reveal style="transition-delay:.08s;">
+          <div class="member-photo"><span class="member-initials">GA</span></div>
+          <h3>Dr. Ghada Afifi</h3>
+          <div class="member-role">Postdoctoral Researcher</div>
+          <p style="margin-top:12px;">College of Information Technology, UAE University.</p>
+          <div class="member-meta">
+            <a href="mailto:ghadasameh@uaeu.ac.ae">ghadasameh@uaeu.ac.ae</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Research Assistants -->
+    <div class="member-row" data-group="assistants">
+      <span class="eyebrow">Research assistants</span>
+      <div class="grid grid-3" style="margin-top:24px;margin-bottom:60px;">
+        <div class="card member-card tilt" data-reveal>
+          <div class="member-photo"><span class="member-initials">AW</span></div>
+          <h3>Eng. Abdelrhman Walid Morsy</h3>
+          <div class="member-role">Research Assistant</div>
+          <p style="margin-top:12px;">Faculty of Engineering, Helwan University, Egypt. Tracks: TinyMLLM for IoT Design Applications; TinyML Vision-LSTM for Video Image Captioning.</p>
+        </div>
+        <div class="card member-card tilt" data-reveal style="transition-delay:.08s;">
+          <div class="member-photo"><span class="member-initials">YA</span></div>
+          <h3>Eng. Yahia AlKaranshawy</h3>
+          <div class="member-role">Research Assistant</div>
+          <p style="margin-top:12px;">Faculty of Engineering, Alexandria University, Egypt. Track: Safety-Critical VQA for Autonomous Driving.</p>
+          <div class="member-meta"><span class="status-chip risk">At risk — undecided on continuing</span></div>
+        </div>
+        <div class="card member-card tilt" data-reveal style="transition-delay:.16s;">
+          <div class="member-photo"><img src="assets/images/aya-ahmed.jpg" alt="Eng. Aya Ahmed"></div>
+          <h3>Eng. Aya Ahmed (Alaa Fathy)</h3>
+          <div class="member-role">Research Assistant</div>
+          <p style="margin-top:12px;">American University in Cairo, Egypt. Track: Federated LLM for UAV Applications. Supports research design, methodology development, technical writing, and system architecture formulation.</p>
+          <div class="member-meta">
+            <a href="mailto:aya72@aucegypt.edu">aya72@aucegypt.edu</a>
+          </div>
+        </div>
+        <div class="card member-card tilt" data-reveal>
+          <div class="member-photo"><span class="member-initials">AK</span></div>
+          <h3>Eng. Ahmed Khaled Sallam</h3>
+          <div class="member-role">Research Assistant</div>
+          <p style="margin-top:12px;">Track: TinyML &amp; TinyLLM for Network Traffic Semantics — lightweight intrusion-detection modeling for IoT networks.</p>
+        </div>
+        <div class="card member-card tilt" data-reveal style="transition-delay:.08s;">
+          <div class="member-photo"><span class="member-initials">CN</span></div>
+          <h3>Eng. Catherine Nayer Tadros</h3>
+          <div class="member-role">Research Assistant</div>
+          <p style="margin-top:12px;">Tracks: TinyML &amp; TinyLLM for Network Traffic Semantics; IoT Ontology Research.</p>
+        </div>
+        <div class="card member-card tilt" data-reveal style="transition-delay:.16s;">
+          <div class="member-photo"><span class="member-initials">H</span></div>
+          <h3>Eng. Hana</h3>
+          <div class="member-role">Research Assistant</div>
+          <p style="margin-top:12px;">Track: Computer Vision.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Research Interns -->
+    <div class="member-row" data-group="interns">
+      <span class="eyebrow">Research interns</span>
+      <div class="grid grid-3" style="margin-top:24px;margin-bottom:60px;" id="internGrid"></div>
+    </div>
+
+    <!-- Collaborators -->
+    <div class="member-row" data-group="collab">
+      <span class="eyebrow">Collaborators</span>
+      <div class="grid grid-3" style="margin-top:24px;">
+        <div class="card member-card tilt" data-reveal>
+          <div class="member-photo"><img src="assets/images/rami-zewail.jpg" alt="Dr. Rami Zewail" onerror="this.parentElement.innerHTML='<span class=&quot;member-initials&quot;>RZ</span>'"></div>
+          <h3>Dr. Rami Zewail</h3>
+          <div class="member-role">Collaborator</div>
+          <p style="margin-top:12px;">Faculty of Engineering, Egypt-Japan University of Science and Technology (E-JUST), Egypt.</p>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- ============ TREE VIEW ============ -->
+    <div id="tree-view" style="display:none;">
+      <div class="tree-legend">
+        <span><span class="dot" style="background:#1E9E63;"></span> Active</span>
+        <span><span class="dot" style="background:#B8790E;"></span> At risk — undecided on continuing</span>
+        <span><span class="dot" style="background:#8C96A5;"></span> Inactive</span>
+      </div>
+      <span class="tree-hint">Click any track box to expand or collapse its members.</span>
+      <div class="card" style="padding:0;">
+        <div class="org-tree-scroll" id="orgTreeMount"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div id="app-footer"></div>
+
+<script src="js/components/layout.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/main.js"></script>
+<script src="js/members-data.js"></script>
+<script>
+document.addEventListener('layout:ready', function(){
+
+  // ---- render intern cards ----
+  const grid = document.getElementById('internGrid');
+  LAB_MEMBERS.filter(m=>m.group==='interns').forEach((m,i)=>{
+    const div = document.createElement('div');
+    div.className='card member-card tilt';
+    div.setAttribute('data-reveal','');
+    if(i%3!==0) div.style.transitionDelay = (i%3)*0.08+'s';
+    const initials = m.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    div.innerHTML = `
+      <div class="member-photo"><span class="member-initials">${initials}</span></div>
+      <h3>${m.name}</h3>
+      <div class="member-role">Research Intern</div>
+      <p style="margin-top:12px;">${m.tracks.join('; ')}</p>
+      <div class="member-meta">${m.status!=='active' ? `<span class="status-chip ${m.status}">${STATUS_LABEL[m.status]}</span>` : ''}</div>
+    `;
+    grid.appendChild(div);
+  });
+
+  // ---- build the vertical org-chart tree ----
+  const treeMount = document.getElementById('orgTreeMount');
+  treeMount.innerHTML = buildOrgTreeHTML();
+  initOrgTreeToggles(treeMount);
+
+  // ---- filters (card view) ----
+  const btns = document.querySelectorAll('.filter-btn');
+  const rows = document.querySelectorAll('.member-row');
+  btns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      btns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.getAttribute('data-filter');
+      rows.forEach(r=>{
+        r.style.display = (f==='all' || r.getAttribute('data-group')===f) ? '' : 'none';
+      });
+    });
+  });
+
+  // ---- view toggle ----
+  const viewBtns = document.querySelectorAll('.view-toggle button[data-view]');
+  viewBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      viewBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const v = btn.getAttribute('data-view');
+      document.getElementById('cards-view').style.display = v==='cards' ? '' : 'none';
+      document.getElementById('tree-view').style.display = v==='tree' ? '' : 'none';
+    });
+  });
+
+  const bioBtn = document.querySelector('.bio-toggle');
+  if(bioBtn){
+    bioBtn.addEventListener('click', ()=>{
+      const bio = bioBtn.previousElementSibling;
+      const open = bio.classList.toggle('expanded');
+      bioBtn.textContent = open ? 'Show less' : 'Read full bio';
+    });
+  }
+});
+</script>
+</body>
+</html>
